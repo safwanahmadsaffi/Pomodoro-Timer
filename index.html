@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomofocus · Pomodoro Timer</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍅</text></svg>">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1 class="logo">🍅 Pomofocus</h1>
+    </header>
+
+    <main class="timer-main">
+      <!-- Session type label -->
+      <div class="session-label" id="sessionLabel">Focus</div>
+
+      <!-- Timer circle -->
+      <div class="timer-ring-wrapper" role="timer" aria-live="polite" aria-label="Pomodoro timer">
+        <svg class="timer-ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-bg" cx="100" cy="100" r="88" />
+          <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="88"
+                  stroke-dasharray="553.1" stroke-dashoffset="0" />
+        </svg>
+        <div class="timer-center">
+          <span class="timer-time" id="timerDisplay">25:00</span>
+          <span class="timer-status" id="timerStatus">READY</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="btn btn-primary" id="btnStart" aria-label="Start timer">Start</button>
+        <button class="btn btn-secondary" id="btnReset" aria-label="Reset timer">Reset</button>
+      </div>
+
+      <!-- Settings -->
+      <details class="settings" id="settingsPanel">
+        <summary class="settings-summary">⚙️ Settings</summary>
+        <div class="settings-body">
+          <div class="setting-group">
+            <label for="focusMinutes">Focus (min)</label>
+            <input type="number" id="focusMinutes" min="1" max="180" value="25">
+          </div>
+          <div class="setting-group">
+            <label for="breakMinutes">Break (min)</label>
+            <input type="number" id="breakMinutes" min="1" max="60" value="5">
+          </div>
+          <div class="setting-group">
+            <label for="longBreakMinutes">Long break (min)</label>
+            <input type="number" id="longBreakMinutes" min="1" max="120" value="15">
+          </div>
+          <div class="setting-group">
+            <label for="pomodorosUntilLong">Pomodoros until long break</label>
+            <input type="number" id="pomodorosUntilLong" min="1" max="20" value="4">
+          </div>
+          <button class="btn btn-small" id="btnApplySettings">Apply</button>
+        </div>
+      </details>
+    </main>
+
+    <!-- Daily History -->
+    <section class="history-section" aria-label="Today's completed focus sessions">
+      <h2 class="history-title">Today's Focus Sessions</h2>
+      <p class="history-count" id="historyCount">0 sessions completed</p>
+      <ul class="history-list" id="historyList">
+        <li class="history-empty">No sessions yet today. Start your first pomodoro!</li>
+      </ul>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Pomodoro Cycle: <span id="cycleSummary">1/4</span></p>
+      <p class="footer-hint">Auto-switches between focus and break</p>
+    </footer>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

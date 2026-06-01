@@ -1,0 +1,515 @@
+/* ============================================
+   Pomofocus — Pomodoro Timer
+   ============================================ */
+
+/* --- Reset & Base --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-focus: #e74c3c;
+  --color-break: #27ae60;
+  --color-long-break: #2980b9;
+  --color-ready: #95a5a6;
+  --color-bg: #1a1a2e;
+  --color-surface: #16213e;
+  --color-card: #0f3460;
+  --color-text: #e8e8e8;
+  --color-text-muted: #8899aa;
+  --color-border: #2a3a5e;
+  --radius: 12px;
+  --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Progress ring */
+  --ring-stroke-width: 6;
+  --ring-radius: 88;
+  --ring-circumference: 552.92; /* 2 * π * 88 */
+  --ring-offset: 0;
+  --ring-color: var(--color-focus);
+
+  transition: --ring-color 0.4s ease;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1rem;
+  line-height: 1.5;
+}
+
+/* --- App Container --- */
+.app {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 0 0.5rem;
+}
+
+/* --- Header --- */
+.app-header {
+  text-align: center;
+  padding: 0.5rem 0;
+}
+
+.logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+/* --- Timer Main --- */
+.timer-main {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  padding: 2rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--color-border);
+}
+
+/* Session label */
+.session-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  padding: 0.35rem 1rem;
+  border-radius: 100px;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+.session-label.state-focus {
+  background: color-mix(in srgb, var(--color-focus) 20%, transparent);
+  color: var(--color-focus);
+}
+
+.session-label.state-break {
+  background: color-mix(in srgb, var(--color-break) 20%, transparent);
+  color: var(--color-break);
+}
+
+.session-label.state-long-break {
+  background: color-mix(in srgb, var(--color-long-break) 20%, transparent);
+  color: var(--color-long-break);
+}
+
+/* --- Timer Ring --- */
+.timer-ring-wrapper {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  flex-shrink: 0;
+  transition: transform 0.05s linear;
+}
+
+.timer-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: var(--ring-stroke-width);
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--ring-color);
+  stroke-width: var(--ring-stroke-width);
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-circumference);
+  stroke-dashoffset: var(--ring-offset);
+  transition: stroke-dashoffset 0.35s linear, stroke 0.4s ease;
+}
+
+.timer-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.timer-time {
+  font-family: var(--font-mono);
+  font-size: 3.25rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  transition: color 0.3s ease;
+}
+
+.timer-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-text-muted);
+}
+
+.timer-status.state-active {
+  color: var(--color-text);
+}
+
+.timer-status.state-done {
+  color: var(--color-focus);
+  animation: doneStatusPulse 0.8s ease-in-out 3;
+}
+
+@keyframes doneStatusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* --- Controls --- */
+.controls {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  justify-content: center;
+}
+
+.btn {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  padding: 0.75rem 2.5rem;
+  background: var(--color-focus);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-focus) 40%, transparent);
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-focus) 50%, transparent);
+}
+
+.btn-primary.is-break {
+  background: var(--color-break);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-break) 40%, transparent);
+}
+
+.btn-primary.is-break:hover {
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-break) 50%, transparent);
+}
+
+.btn-primary.is-long-break {
+  background: var(--color-long-break);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-long-break) 40%, transparent);
+}
+
+.btn-primary.is-long-break:hover {
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-long-break) 50%, transparent);
+}
+
+.btn-primary.is-paused {
+  background: #e67e22;
+  box-shadow: 0 4px 12px color-mix(in srgb, #e67e22 40%, transparent);
+}
+
+.btn-primary.is-paused:hover {
+  box-shadow: 0 6px 16px color-mix(in srgb, #e67e22 50%, transparent);
+}
+
+.btn-primary.is-done {
+  animation: doneBtnPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes doneBtnPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.btn-secondary {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  color: var(--color-text);
+}
+
+/* --- Settings --- */
+.settings {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.settings-summary {
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: color 0.15s;
+}
+
+.settings-summary::-webkit-details-marker { display: none; }
+
+.settings-summary:hover {
+  color: var(--color-text);
+}
+
+.settings[open] .settings-summary {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settings-body {
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.setting-group label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.setting-group input[type="number"] {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  padding: 0.45rem 0.6rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  width: 100%;
+  -moz-appearance: textfield;
+}
+
+.setting-group input[type="number"]::-webkit-inner-spin-button,
+.setting-group input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.setting-group input:focus {
+  outline: 1px solid var(--color-text-muted);
+  border-color: var(--color-text-muted);
+}
+
+.btn-small {
+  grid-column: 1 / -1;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  background: var(--color-focus);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+  justify-self: center;
+  width: fit-content;
+  transition: opacity 0.15s;
+}
+
+.btn-small:hover { opacity: 0.9; }
+
+.btn-small:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* --- History Section --- */
+.history-section {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+}
+
+.history-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.history-count {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.history-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  background: var(--color-card);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  animation: slideIn 0.25s ease-out;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.history-item .check {
+  color: var(--color-break);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.history-item .duration {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.history-item .time {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.history-empty {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: 1rem 0;
+}
+
+/* Scrollbar styling */
+.history-list::-webkit-scrollbar {
+  width: 4px;
+}
+.history-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.history-list::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+
+/* --- Footer --- */
+.app-footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  padding: 0.5rem 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+/* Tablet / small laptop */
+@media (max-width: 540px) {
+  body { padding: 0.75rem; }
+  .timer-main { padding: 1.5rem 1rem 1.25rem; }
+  .timer-ring-wrapper { width: 200px; height: 200px; }
+  .timer-time { font-size: 2.75rem; }
+
+  .settings-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phone */
+@media (max-width: 400px) {
+  body { padding: 0.5rem; }
+  .app { gap: 0.75rem; }
+  .timer-main { padding: 1.25rem 0.75rem 1rem; }
+  .timer-ring-wrapper { width: 180px; height: 180px; }
+  .timer-time { font-size: 2.5rem; }
+  .btn-primary { padding: 0.65rem 1.75rem; }
+  .btn-secondary { padding: 0.65rem 1rem; }
+}
+
+/* Landscape phones */
+@media (max-height: 600px) and (orientation: landscape) {
+  .timer-ring-wrapper { width: 150px; height: 150px; }
+  .timer-time { font-size: 2rem; }
+  .timer-main { padding: 0.75rem; gap: 0.75rem; }
+}
+
+/* ============================================
+   ACCESSIBILITY — prefers-reduced-motion
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  .history-item { animation: none; }
+  .ring-progress { transition: none; }
+  * { transition-duration: 0s !important; }
+}
+
+/* ============================================
+   UTILITY — state classes
+   ============================================ */
+.hidden { display: none; }
