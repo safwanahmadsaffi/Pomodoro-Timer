@@ -2,6 +2,8 @@
 
 A polished, fully offline browser-based Pomodoro timer with daily history tracking. Built entirely with vanilla HTML, CSS, and JavaScript — zero dependencies, zero build tools, zero excuses.
 
+![Pomofocus App Screenshot](image.png)
+
 **Live demo:** _Open `index.html` in any modern browser or serve with any static file server._
 
 ---
